@@ -90,6 +90,14 @@ svg{display:block}
 .mbar em{position:absolute;left:90%;top:-2px;bottom:-2px;width:2.5px;background:#fff;box-shadow:0 0 6px #fff,0 0 10px var(--gold)}
 .mwrap.ok{border-color:var(--gold);background:rgba(255,176,0,.15);box-shadow:0 0 14px rgba(255,176,0,.4)}
 .mwrap.ok b{color:var(--gold);text-shadow:0 0 10px rgba(255,176,0,.7)}
+/* move feedback chip: +N% / -N% under the gauge after every move (v2.4) */
+.mwrap{position:relative}
+.mdelta{position:absolute;left:50%;top:100%;transform:translateX(-50%);opacity:0;pointer-events:none;white-space:nowrap;font-weight:800;font-size:clamp(12px,calc(14px * var(--ts)),20px);text-shadow:0 1px 3px rgba(0,0,0,.8);z-index:6}
+.mdelta.up{color:#8fe08f}.mdelta.down{color:#ff8a7a}
+.mdelta.on{animation:mdl .9s ease-out forwards}
+@keyframes mdl{0%{opacity:0;transform:translate(-50%,-4px)}15%{opacity:1;transform:translate(-50%,2px)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,10px)}}
+@media (prefers-reduced-motion: reduce){.mdelta.on{animation:none;opacity:1}}
+html[data-arena-reduced-motion] .mdelta.on{animation:none;opacity:1} /* no motion: the chip just appears, then goes */
 
 .acts{display:flex;align-items:center;gap:4px}
 .ibtn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px 4px 12px 4px;border:1px solid rgba(205,181,149,.22);background:rgba(0,0,0,.28);display:inline-flex;align-items:center;
@@ -279,6 +287,7 @@ input[type=range]{flex:1;accent-color:var(--amber);height:44px;margin:0;cursor:p
 .title .sub{margin:6px 0 12px;color:var(--linen-bright);font-size:clamp(13px,calc(15px * var(--ts)),21px);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .title .how{font-size:clamp(12px,calc(13.5px * var(--ts)),19px);color:var(--ink2);margin:0 0 16px;line-height:1.5;background:rgba(0,0,0,.35);border:1px solid rgba(205,181,149,.25);padding:10px 14px;border-radius:12px 4px 12px 4px}
 .title .best{font-size:clamp(12px,calc(14px * var(--ts)),20px);font-weight:600;margin:14px 0 0;color:var(--gold)}
+.title .best+.best{margin-top:4px;font-size:clamp(11.5px,calc(13px * var(--ts)),18px);color:var(--ink2)}
 #loadmsg{color:var(--gold);font-size:clamp(12px,calc(14px * var(--ts)),20px);font-weight:600;margin:8px 0;min-height:20px}
 
 /* Act Map Theatrical Scrolls */
@@ -356,6 +365,7 @@ input[type=range]{flex:1;accent-color:var(--amber);height:44px;margin:0;cursor:p
 .brand img.face{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 10px rgba(255,176,0,.4)}
 .title .logo3d{display:block;width:min(100%,300px);height:auto;aspect-ratio:560/316;object-fit:cover;margin:0 auto 10px;border-radius:18px 6px 18px 6px;
   border:2px solid #d9a441;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 22px rgba(255,176,0,.35)}
+@media (max-width:480px){.title .logo3d{width:220px;margin-bottom:6px}}
 @media (max-height:800px){.title .logo3d{width:170px;margin-bottom:4px}}
 @media (max-height:520px) and (orientation:landscape){.title .logo3d{width:120px}}
 .line b{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px}
@@ -1723,7 +1733,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
     <div class="brand serif"><img class="face" src="assets/3d/yuz-karagoz.webp" width="34" height="34" alt=""><span>Karagöz</span></div>
     <div class="stats">
       <div><span id="s-act">Perde I</span> <b id="s-scene">1/6</b></div>
-      <div class="mwrap" id="s-mw"><span id="s-mlbl">Uyum</span> <b id="s-match">0%</b><span class="mbar"><i id="s-mbar"></i><em></em></span></div>
+      <div class="mwrap" id="s-mw"><span id="s-mlbl">Uyum</span> <b id="s-match">0%</b><span class="mbar"><i id="s-mbar"></i><em></em></span><span class="mdelta" id="s-delta" aria-hidden="true"></span></div>
       <div class="mwrap" id="s-bw" hidden><span data-t="shadowSize">Gölge boyu</span> <b id="s-beat">0%</b></div>
       <div><span data-t="moves">Hamle</span> <b id="s-moves">0</b><small> / <span id="s-par">3</span></small></div>
       <div class="stars" id="s-stars"></div>
@@ -1804,6 +1814,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
         </div>
       </div>
       <div class="best" id="best-line"></div>
+      <div class="best" id="goal-line"></div>
       <div class="footer"><a href="https://github.com/Furkiozknn" target="_blank" rel="noopener">Claude Game Arena</a> · built by Claude Opus 5.5
         <div class="vrow"><a id="a-hub" href="https://furkiozknn.github.io/" data-t="hub"></a><button type="button" id="ver-tag" data-t="verTag"></button></div></div>
     </div>
@@ -1941,6 +1952,25 @@ const BEST = load('best', { stars: 0, done: false, moves: 0 });
 const REC = load('rec', { m: {} });
 if (!REC.m || typeof REC.m !== 'object' || Array.isArray(REC.m)) REC.m = {};
 for (const k of Object.keys(REC.m)) { const v = Math.round(Number(REC.m[k])); if (!Number.isFinite(v) || v < 1) delete REC.m[k]; else REC.m[k] = v; }
+// v2.4: first-minute guide ('tut') and the daily goal ('goal'): two new keys, so every older save opens as before
+const TUT = load('tut', { seen: false }); TUT.seen = TUT.seen === true;
+const GOAL = load('goal', { d: '', n: 0, streak: 0, last: '' });
+const GOAL_N = 3; // scenes to solve per local day (replaying a scene counts)
+if (typeof GOAL.d !== 'string') GOAL.d = ''; if (typeof GOAL.last !== 'string') GOAL.last = '';
+GOAL.n = Number.isFinite(GOAL.n) && GOAL.n > 0 ? Math.min(999, Math.floor(GOAL.n)) : 0;
+GOAL.streak = Number.isFinite(GOAL.streak) && GOAL.streak > 0 ? Math.min(9999, Math.floor(GOAL.streak)) : 0;
+function dayKey(back = 0) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - back); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() + ''; }
+function goalToday() { return GOAL.d === dayKey() ? GOAL.n : 0; }
+// a streak shows only while it is alive: the goal was met today or yesterday
+function goalStreak() { return GOAL.last === dayKey() || GOAL.last === dayKey(1) ? GOAL.streak : 0; }
+function goalCount() { // one more scene solved; returns true on the solve that reaches the daily goal
+  const today = dayKey();
+  if (GOAL.d !== today) { GOAL.d = today; GOAL.n = 0; }
+  GOAL.n++;
+  let hit = false;
+  if (GOAL.n >= GOAL_N && GOAL.last !== today) { GOAL.streak = GOAL.last === dayKey(1) ? GOAL.streak + 1 : 1; GOAL.last = today; hit = true; }
+  store('goal', GOAL); return hit;
+}
 // saved progress may be corrupted or edited by hand: stars must be an array of 0..3 numbers so the totals cannot crash startup
 PROG.stars = Array.isArray(PROG.stars) ? PROG.stars.map(v => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 0; }) : [];
 if (!Number.isFinite(PROG.hints)) PROG.hints = 0;
@@ -1986,6 +2016,11 @@ const I18N = {
     news3: 'Mobil ve erişilebilirlik: dar ekranlarda Kukla Çarkı ve seyirci aynası tepsiyle çakışmaz, çark düğmeleri büyütüldü ve Yazı Boyutu ayarı tüm arayüze uygulandı.',
     news4: 'Düşük kalite ve ses iyileştirmeleri: düşük kalitede post-efekt yükü kapatıldı, sessizken müzik döngüsü ve alkış ses düğümleri hafifletildi.',
     autoLow: 'Akıcılık için düşük kaliteye geçildi',
+    fbClose: 'Yaklaştın! Altın hedef çok yakın', goalLine: 'Bugünkü hedef: {n}/{g} sahne', goalDoneLine: 'Bugünkü hedef tamam ✓', goalStreak: ' · seri {s} gün',
+    goalHit: 'Bugünkü hedef tamam! {g} sahne çözdün', goalStep: 'Bugünkü hedef: {n}/{g}',
+    tutKeys: 'Gölgeyi altın hedefe benzet: seçili kuklayı ← → ok tuşlarıyla ya da fareyle sürükleyerek kaydır',
+    tutTouch: 'Gölgeyi altın hedefe benzet: kuklayı parmağınla sürükle ya da alttaki ← → düğmeleriyle kaydır',
+    tutNext: 'İyi gidiyorsun! Uyum çubuğundaki beyaz çizgiye (%90) ulaşınca sahne çözülür',
     recFirst: ' · rekor {r} hamle', recNew: ' · yeni rekor! {r} hamle (önceki {o})', recSame: ' · rekor {r} hamle', recTip: 'rekor {r} hamle',
     shareScene: '{n} · {st}/3 yıldız · {m} hamle', shareDaily: 'Günün Meydan Okuması {d} · seri {s}', shareEnd: '{s}/72 yıldız · {n}/24 sahne',
     badgeFirst: 'İlk gölge', badge3: 'Üç yıldızlı sahne', badgeAll: 'Perde kapandı',
@@ -2023,6 +2058,11 @@ const I18N = {
     news3: 'Mobile & accessibility: the Puppet Wheel and audience mirror stay clear of multi-row trays, wheel tabs meet 44 px touch targets, and the Text Size slider scales game text.',
     news4: 'Low-tier & audio tuning: Low quality now skips post-processing passes, silent music ticks skip node creation, and applause uses fewer audio nodes.',
     autoLow: 'Switched to Low quality for smoother play',
+    fbClose: 'Getting close! The gold target is near', goalLine: "Today's goal: {n}/{g} scenes", goalDoneLine: "Today's goal done ✓", goalStreak: ' · {s}-day streak',
+    goalHit: "Today's goal done! You solved {g} scenes", goalStep: "Today's goal: {n}/{g}",
+    tutKeys: 'Match the shadow to the gold target: slide the selected puppet with ← → or drag it with the mouse',
+    tutTouch: 'Match the shadow to the gold target: drag the puppet with your finger or use the ← → buttons below',
+    tutNext: 'Nice! The scene is solved when the match reaches the white line (90%)',
     recFirst: ' · record {r} moves', recNew: ' · new record! {r} moves (was {o})', recSame: ' · record {r} moves', recTip: 'record {r} moves',
     shareScene: '{n} · {st}/3 stars · {m} moves', shareDaily: 'Daily challenge {d} · streak {s}', shareEnd: '{s}/72 stars · {n}/24 scenes',
     badgeFirst: 'First shadow', badge3: 'Three-star scene', badgeAll: 'The curtain falls',
@@ -3229,8 +3269,9 @@ function startScene(i, restore) {
   TARGET = buildTarget(sc);
   initVis(); buildScene3D(sc);
   G.sel = null; const first = selList()[0]; if (first) G.sel = first;
-  G.match = curMatch();
+  G.match = curMatch(); G.fbBase = Math.round(G.match * 100); G.goalHit = false; clearDelta();
   G.screen = 'play'; G.paused = false;
+  tutStart(restore);
   setView(G.prefView, true);
   showOnly(null); $('hud').hidden = false; $('tray').hidden = false; $('pill').hidden = false;
   $('tl').hidden = !sc.timed;
@@ -3254,7 +3295,7 @@ function beginChange(key) {
 }
 function afterChange(commit) {
   G.match = curMatch(); G.dispDirty = true; updateHUD();
-  if (commit) { saveCur(); if (!G.sc.timed && G.match >= 0.9) { if (!G.sc.beat) solve(); else if (!G.beatReady) toast(t('beatReady'), 'info'); } }
+  if (commit) { moveFeedback(); tutStep(); saveCur(); if (!G.sc.timed && G.match >= 0.9) { if (!G.sc.beat) solve(); else if (!G.beatReady) toast(t('beatReady'), 'info'); } }
   if (G.sc.beat) G.beatReady = G.match >= 0.9;
 }
 // size beats: show the shadow to the audience; it counts if the match holds and the size is in band right now
@@ -3326,12 +3367,12 @@ function undo() {
   if (!G.hist.length) { toast(t('undoNone'), 'bad'); return; }
   G.st = unsnap(G.hist.pop()); G.lastMove = { key: null, t: 0 };
   G.vis.pcs.forEach((v, i) => { if (!G.st.pcs[i].on) Object.assign(v, poseOf(G.sc.pcs[i], G.st.pcs[i], G.time, G.sc)); });
-  afterChange(false); saveCur(); sfx.click(); refreshTray();
+  afterChange(false); G.fbBase = Math.round(G.match * 100); clearDelta(); saveCur(); sfx.click(); refreshTray();
 }
 function resetScene() {
   if (!canAct()) return;
   G.hist.push(snap(G.st)); G.st = stateFrom(G.sc, 'start'); G.lastMove = { key: null, t: 0 };
-  afterChange(false); saveCur(); sfx.rustle(); toast(t('resetToast'), 'info'); refreshTray();
+  afterChange(false); G.fbBase = Math.round(G.match * 100); clearDelta(); saveCur(); sfx.rustle(); toast(t('resetToast'), 'info'); refreshTray();
 }
 // hint: snap the piece or lamp whose reference pose improves the match most
 function hintCandidates() {
@@ -3376,6 +3417,7 @@ function solve() {
     BEST.stars = Math.max(BEST.stars, total); store('best', BEST); saveProg();
   }
   try { if (!G.simming && !FLAG.auto && navigator.vibrate && (!ARENA || ARENA.settings.vibration !== false)) navigator.vibrate([25, 40, 60]); } catch (e) { /* titresim yok */ }
+  if (!G.simming && !FLAG.auto) G.goalHit = goalCount();
   arenaAward('karagoz-first', 'badgeFirst'); if (st === 3) arenaAward('karagoz-3star', 'badge3');
   sfx.solve(); setTimeout(() => sfx.applause(2.4, 1), 250); AUDN.clap = 1; AUDN.laugh = 0.4;
   if (!G.simming) setTimeout(spawnSparks, 380);
@@ -3402,6 +3444,7 @@ function showResult() {
   G.share = { title: 'Karagöz', lines, url: GAME_URL };
   $('ov-result').hidden = false;
   for (let i = 0; i < st; i++) setTimeout(() => sfx.star(i), 200 + i * 220);
+  if (!FLAG.auto) { const n = goalToday(); if (G.goalHit) toast(t('goalHit', { g: GOAL_N }), 'good', 3500); else if (n > 0 && n < GOAL_N) toast(t('goalStep', { n, g: GOAL_N }), 'info', 2800); }
   if (window.Arena && Arena.complete) Arena.complete({ mount: $('ov-result').querySelector('.panel') });   // arena-kit v1.1: karagoz/complete + one-tap 👍/👎 (nothing on ?auto)
 }
 function addDlgLine(i) {
@@ -4025,6 +4068,8 @@ const sfx = {
   click() { this.tone(760, 460, 0.05, 0.12); },
   bump() { this.tone(180, 120, 0.08, 0.12, 'triangle'); },
   tick() { this.tone(1500, 1100, 0.03, 0.08, 'triangle'); this.noise(0.08, 1200, 1800, 0.05); },
+  good(p) { const f = 520 + Math.max(0, Math.min(100, p)) * 6; this.tone(f, f * 1.05, 0.09, 0.055); }, // the nearer the match, the higher the note
+  worse() { this.tone(250, 190, 0.1, 0.05, 'triangle'); },
   slide() { const n = AU.ctx && AU.ctx.currentTime; if (this._sl && n - this._sl < 0.05) return; this._sl = n; this.noise(0.16, 700 + Math.random() * 300, 1300, 0.11, 0.7); },
   rustle() { this.noise(0.45, 500, 2600, 0.16, 0.6); },
   lamp(lv) { this.tone(2400, 2300, 0.25, 0.05); this.tone(3600, 3500, 0.2, 0.03); this.noise(0.3, lv ? 300 : 2000, lv ? 2200 : 300, 0.09, 0.7); },
@@ -4069,11 +4114,40 @@ const sfx = {
 // ---------------------------------------------------------------------------
 const $ = id => document.getElementById(id);
 function showOnly(id) { for (const o of ['ov-title', 'ov-map', 'ov-pause', 'ov-settings', 'ov-end']) $(o).hidden = o !== id; if (id && $('gizmo')) $('gizmo').hidden = true; syncLayoutVars(); }
-function toast(msg, kind = 'info') {
+function toast(msg, kind = 'info', ms = 1900) {
   if (G.simming) return;
   const el = document.createElement('div'); el.className = 'toast glass ' + kind; el.textContent = msg;
   const box = $('toasts'); box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, 1900);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, ms);
+}
+// v2.4 move feedback: +N% / -N% chip under the match gauge, a rising or falling note, one nudge when the target is near.
+// Display and sound only; scoring, state and the bot never read it.
+// v2.4 first-minute guide: only for a brand-new save on scene 1 (never on ?auto / ?nosave / daily / a restored scene); shown once
+let _tutTimer = 0;
+function tutStart(restore) {
+  clearTimeout(_tutTimer); G.tut = 0;
+  if (TUT.seen || restore || FLAG.auto || FLAG.nosave || G.daily || G.idx !== 0 || PROG.stars.some(Boolean)) return;
+  G.tut = 1;
+  _tutTimer = setTimeout(() => { if (G.tut === 1 && G.screen === 'play' && !G.paused && G.idx === 0 && !G.moves) toast(t(G.touchMode ? 'tutTouch' : 'tutKeys'), 'info', 6500); }, 700);
+}
+function tutStep() {
+  if (G.tut !== 1 || G.moves < 1 || G.simming) return;
+  clearTimeout(_tutTimer); G.tut = 2; TUT.seen = true; store('tut', TUT);
+  if (!(!G.sc.beat && !G.sc.timed && G.match >= 0.9)) toast(t('tutNext'), 'good', 4500);
+}
+let _dlTimer = 0;
+function clearDelta() { clearTimeout(_dlTimer); const el = $('s-delta'); if (el) el.classList.remove('on'); }
+function moveFeedback() {
+  const pct = Math.round(G.match * 100), prev = G.fbBase; G.fbBase = pct;
+  if (G.simming || FLAG.auto || G.solved || prev === undefined || prev === null || pct === prev) return;
+  const d = pct - prev, el = $('s-delta'), solving = !G.sc.beat && !G.sc.timed && G.match >= 0.9;
+  if (el) {
+    el.textContent = (d > 0 ? '+' : '−') + Math.abs(d) + '%'; el.className = 'mdelta ' + (d > 0 ? 'up' : 'down');
+    void el.offsetWidth; el.classList.add('on');
+    clearTimeout(_dlTimer); _dlTimer = setTimeout(() => el.classList.remove('on'), 950);
+  }
+  if (!solving) { if (d > 0) sfx.good(pct); else sfx.worse(); }
+  if (d > 0 && prev < 80 && pct >= 80 && pct < 90) toast(t('fbClose'), 'good');
 }
 function starsHTML(n, of = 3) { return Array.from({ length: of }, (_, i) => `<svg class="${i < n ? 'on' : ''}"><use href="#i-star"/></svg>`).join(''); }
 function applyTexts() {
@@ -4103,6 +4177,8 @@ function setLang(l) { SET.lang = l; saveSettings(); applyTexts(); }
 function refreshTitle() {
   const total = PROG.stars.reduce((a, b) => a + (b || 0), 0), n = PROG.stars.filter(Boolean).length;
   $('best-line').textContent = n ? t('bestLine', { s: Math.max(total, BEST.stars), n }) : t('bestNone');
+  { const gn = goalToday(), gs = goalStreak(); // v2.4 daily goal
+    $('goal-line').textContent = (gn >= GOAL_N ? t('goalDoneLine') : t('goalLine', { n: gn, g: GOAL_N })) + (gs > 0 ? t('goalStreak', { s: gs }) : ''); }
   const cur = PROG.cur && SCENES[PROG.cur.i];
   $('b-continue').hidden = !cur;
   if (cur) $('cont-info').textContent = t('contInfo', { a: ROMAN[cur.act], s: cur.idx % 6 + 1 });

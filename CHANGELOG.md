@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026
+
+Oynanış, sahneler, puanlama ve mevcut kayıtlar aynı; yeni özellikler ekleniyor, yeni kayıt anahtarları ayrı (`arena.karagoz.goal`, `arena.karagoz.tut`).
+
+### Yenilikler
+- **Hamle geri bildirimi:** her hamlede uyum çubuğunun altında `+N%` / `−N%` göstergesi, uyum arttıkça yükselen (azalınca alçalan) kısa bir nota ve %80'i geçince "Yaklaştın!" uyarısı. Hareketi azalt açıkken gösterge animasyonsuz çıkar; ses kapalıyken nota çalmaz.
+- **Günlük hedef:** günde 3 sahne çöz (aynı sahneyi tekrar çözmek de sayılır). Ana ekranda ilerleme ve hedef serisi görünür; hedef tamamlanınca sonuç ekranında bildirim çıkar. Yerel gün esas alınır.
+- **İlk dakika rehberi:** yeni kayıtta 1. sahnede iki kısa ipucu (klavye ya da dokunmatik anlatımıyla); yalnızca bir kez gösterilir.
+
 ## v2.3 · Aralık 2026
 
 Oynanış, sahneler, puanlama ve mevcut kayıt verisi (`arena.karagoz.*`) aynı; eski kayıtlar bozulmadan açılır.

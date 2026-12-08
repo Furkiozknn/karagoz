@@ -46,6 +46,12 @@
 
 </details>
 
+## What's new in v2.4 (December 2026)
+
+- **Move feedback:** every move shows a `+N%` / `−N%` chip under the match gauge, a rising or falling note, and a nudge when you get within reach of the 90% line. No motion with Reduced motion; silent with sound off.
+- **Daily goal:** solve 3 scenes a day (replays count); the title screen shows your progress and a goal streak (`arena.karagoz.goal`, local day).
+- **First-minute guide:** a new save gets two short hints on scene 1 (keyboard or touch wording); shown once (`arena.karagoz.tut`). Scoring, puzzles and balance are unchanged.
+
 ## What's new in v2.3 (December 2026)
 
 - **Daily challenge & input fixes:** guarded `Enter` / `Space` / `N` on the daily result screen, committed active touch drags when a second finger starts a twist, synced the mute icon on load, persisted total moves across sessions, closed the Act Map with `Esc`, and blocked game shortcuts while the Accessibility modal is open.
