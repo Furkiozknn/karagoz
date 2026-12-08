@@ -1,5 +1,32 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026
+
+Oynanış, sahneler, puanlama ve mevcut kayıtlar aynı; yeni özellikler ekleniyor, yeni kayıt anahtarları ayrı (`arena.karagoz.goal`, `arena.karagoz.tut`).
+
+### Yenilikler
+- **Hamle geri bildirimi:** her hamlede uyum çubuğunun altında `+N%` / `−N%` göstergesi, uyum arttıkça yükselen (azalınca alçalan) kısa bir nota ve %80'i geçince "Yaklaştın!" uyarısı. Hareketi azalt açıkken gösterge animasyonsuz çıkar; ses kapalıyken nota çalmaz.
+- **Günlük hedef:** günde 3 sahne çöz (aynı sahneyi tekrar çözmek de sayılır). Ana ekranda ilerleme ve hedef serisi görünür; hedef tamamlanınca sonuç ekranında bildirim çıkar. Yerel gün esas alınır.
+- **İlk dakika rehberi:** yeni kayıtta 1. sahnede iki kısa ipucu (klavye ya da dokunmatik anlatımıyla); yalnızca bir kez gösterilir.
+
+## v2.3 · Aralık 2026
+
+Oynanış, sahneler, puanlama ve mevcut kayıt verisi (`arena.karagoz.*`) aynı; eski kayıtlar bozulmadan açılır.
+
+### Düzeltmeler
+- **Günün Meydan Okuması klavye koruması:** günlük sahne sonuç ekranında `Enter` / `Space` / `N` tuşları artık kilitli sonraki sahneyi açmaz veya Final ekranını tetiklemez.
+- **İki parmakla sürükleme / döndürme geçişi:** tek parmakla sürüklerken ikinci parmak ekrana konduğunda yapılan hamle artık kaybolmaz, geri alma geçmişine eklenir ve imleç takılı kalmaz.
+- **Açılışta sessiz simgesi:** ses kapalı (`muted`) kayıtlıysa HUD ses düğmesi artık ilk dokunuştan önce de doğru simgeyi gösterir.
+- **Toplam hamle kaydı:** oturum boyunca yapılan hamleler ilerleme kaydında (`arena.karagoz.save`) saklanır; Final ekranı tüm oturumların toplamını gösterir.
+- **Klavye ve modal odak koruması:** Arena Erişilebilirlik penceresi açıkken oyun kısayolları arka planda çalışmaz; Perde Haritası `Esc` ile kapanır.
+- **`?noassets` bayrağı ve tuval bağlamı:** `?noassets` artık `assets/3d/*.webp` yüklemelerini atlayıp prosedürel görünüme geçer; kukla pişirmede `willReadFrequently` bağlamı doğru oluşturulur.
+
+### İyileştirmeler
+- **Mobil yerleşim ve dokunma hedefleri:** Kukla Çarkı (`#gizmo`), seyirci aynası (`#preview`) ve zaman çizgisi tepsi yüksekliğine göre dinamik konumlanır; çok satırlı tepsilerde üst üste binmez. Çark sekme düğmeleri en az 44 px yüksekliğe çıkarıldı; masaüstünde pencere genişleyince çark düzgünce kapanır.
+- **Erişilebilirlik:** Erişilebilirlik penceresindeki "Yazı boyutu" sürgüsü artık oyun arayüzü metinlerini ölçekler; `viewport` yakınlaştırma kilidi kaldırıldı ve ses düğmesine `aria-pressed` eklendi.
+- **Düşük kalite ve ses verimliliği:** Düşük kalitede post-efekt geçişleri ve ek DPR döngüsü kapatıldı; sessiz veya müzik kapalıyken müzik zamanlayıcısı gereksiz Web Audio düğümü üretmez; alkış efekti daha az düğüm kullanır; birleştirilen 3D kaynak geometriler ve değiştirilen geçici sprite tuvalleri temizlenir.
+- **Paylaşım kartı:** Open Graph ve Twitter kartı güncel `docs/card-3d.jpg` görselini kullanır.
+
 ## v2.2 · Kasım 2026
 
 Oynanış, sahneler, adres ve kayıt verisi (`arena.karagoz.*`) aynı; eski kayıtla oyun olduğu gibi açılır.

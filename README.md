@@ -25,7 +25,7 @@
   <strong>A 3D shadow-theatre light puzzle about Karagöz and Hacivat: in a dim Ottoman coffee house at night, slide and turn coloured leather puppets and move the oil lamps until their shadows on the cloth match the story picture.</strong>
 </p>
 
-<p align="center"><sub><b>v2.2 · Kasım 2026</b> · <a href="CHANGELOG.md">Değişiklik günlüğü</a> · <a href="https://furkiozknn.github.io/">Diğer oyunlar</a></sub></p>
+<p align="center"><sub><b>v2.3 · December 2026</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://furkiozknn.github.io/">More games</a></sub></p>
 
 <!-- gameplay gif -->
 
@@ -42,9 +42,21 @@
 - **Dynamic shadow optics & colour mixing:** Real point-light projection and flame penumbra make shadows grow soft and large near the lamp or small and sharp near the cloth; dual red and blue glass lamps mix colours dynamically through translucent leather.
 - **90% match & 72-star mastery:** Slide and rotate puppets and adjust oil lamp intensity until the live shadow match reaches 90% against the target outline; earn up to 3 stars per scene across 24 scenes (72 stars total) with par-move and no-hint bonuses.
 - **Automated bot verification:** An automated `?auto` bot plays through all 24 scenes from beginning to end using live pixel-matching logic, verifying that every reference puzzle can be solved with 0 JS errors.
-- **Ultra-lean web performance:** A single self-contained `index.html` running Three.js r170 delivering 60 fps at 28–32 draw calls on Intel UHD 620 (1280×720), with procedural leather textures, shaders, and Web Audio makam Hicaz synthesis generated entirely in code.
+- **Ultra-lean web performance:** A single self-contained `index.html` running Three.js r170 delivering 60 fps at 28–32 draw calls on Intel UHD 620 (1280×720), with optional chibi puppet art in `assets/3d/`, procedural leather fallbacks/shaders, and Web Audio makam Hicaz synthesis generated in code.
 
 </details>
+
+## What's new in v2.4 (December 2026)
+
+- **Move feedback:** every move shows a `+N%` / `−N%` chip under the match gauge, a rising or falling note, and a nudge when you get within reach of the 90% line. No motion with Reduced motion; silent with sound off.
+- **Daily goal:** solve 3 scenes a day (replays count); the title screen shows your progress and a goal streak (`arena.karagoz.goal`, local day).
+- **First-minute guide:** a new save gets two short hints on scene 1 (keyboard or touch wording); shown once (`arena.karagoz.tut`). Scoring, puzzles and balance are unchanged.
+
+## What's new in v2.3 (December 2026)
+
+- **Daily challenge & input fixes:** guarded `Enter` / `Space` / `N` on the daily result screen, committed active touch drags when a second finger starts a twist, synced the mute icon on load, persisted total moves across sessions, closed the Act Map with `Esc`, and blocked game shortcuts while the Accessibility modal is open.
+- **Mobile & accessibility:** dynamic tray/wheel height measurement prevents overlap on multi-row scenes, Puppet Wheel tabs meet 44 px touch targets, the Accessibility **Text size** slider scales game UI text, and pinch-zoom is no longer locked.
+- **Low-tier & audio efficiency:** Low quality skips post-processing passes and the extra DPR loop; silent music ticks skip Web Audio node creation; applause uses fewer nodes; `?noassets` skips loading `assets/3d/*.webp`. Full list in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's new in v2.2 (November 2026)
 
@@ -89,13 +101,15 @@
 |---|---|---|
 | Move selected piece | Drag puppet (backstage) or shadow (audience view) | `Left` / `Right` slide, `Up` further from screen, `Down` nearer |
 | Move / dim a lamp | Drag along rail, click to dim or put out | `Left` / `Right` move, `Up` / `Down` brighten or dim |
-| Rotate | Wheel, two-finger twist, tray buttons | `Q` / `E` |
+| Rotate | Wheel, two-finger twist, tray buttons, Puppet Wheel (touch) | `Q` / `E` |
+| Depth (shadow size) | Drag depth (backstage), tray buttons, Puppet Wheel (touch) | `Up` / `Down` |
+| Show (candle beat scenes) | Show button | `G` |
 | Select piece or lamp | Tray | `1`–`9` (an off-stage piece is put up) |
 | Remove from stage | Tray button | `Del` / `Backspace` |
 | Backstage / audience view | View button | `V` or `Tab` (`Shift+Tab` reaches buttons) |
 | Undo / reset | Undo and reset buttons | `Z` / `R` |
 | Hint (costs a star) | Hint button | `H` |
-| Pause | Pause button | `P` / `Esc` |
+| Pause / close map | Pause button | `P` / `Esc` (`Esc` also closes the Act Map) |
 | Music / effects / language | HUD buttons | `M` / `X` / `L` |
 
 - **Persistence:** Settings are saved in `localStorage` under `arena.karagoz.settings`; progress (stars per scene and active scene) under `arena.karagoz.save`, and best star total under `arena.karagoz.best`.
@@ -114,7 +128,7 @@
 | `?view=aud` | Start in the audience view |
 | `?lang=en` / `?lang=tr` | Start language |
 | `?nosave` | Do not write to `localStorage` |
-| `?noassets` | Accepted for arena convention; the game ships no asset files anyway |
+| `?noassets` | Skips loading `assets/3d/*.webp` and renders with procedural leather sprites and silhouettes |
 
 `window.karagoz` exposes the live state.
 
@@ -176,7 +190,7 @@ Then open <http://localhost:8000/>.
 
 ## Made with Claude Code
 
-Built by **Claude Opus 5.5** with Claude Code from one prompt: [prompts/karagoz.md](prompts/karagoz.md). Everything is generated in code; Three.js r170 is loaded from a CDN under its MIT licence.
+Built by **Claude Opus 5.5** with Claude Code from one prompt: [prompts/karagoz.md](prompts/karagoz.md). Gameplay, shadow optics, shaders and Web Audio are generated in code, paired with optional chibi puppet art under `assets/3d/`; Three.js r170 is loaded from a CDN under its MIT licence.
 
 <details>
 <summary><b>Technical notes</b></summary>
