@@ -1854,6 +1854,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
       <div class="row"><span class="lbl" data-t="quality"></span><div class="seg" id="seg-q"><button data-q="low" data-t="low"></button><button data-q="high" data-t="high"></button></div></div>
       <button class="btn w" id="b-full"><svg><use href="#i-full"/></svg><span data-t="fullscreen"></span></button>
       <button class="btn w" id="b-a11y"><span data-t="a11y"></span></button>
+      <div class="row"><button class="btn" id="b-savecopy" style="flex:1 1 40%;min-height:44px"><span data-t="saveCopy"></span></button><button class="btn" id="b-savepaste" style="flex:1 1 40%;min-height:44px"><span data-t="savePaste"></span></button></div>
       <button class="btn primary w" id="b-sclose"><svg><use href="#i-back"/></svg><span data-t="back"></span></button>
     </div>
   </div>
@@ -2021,6 +2022,8 @@ const I18N = {
     tutKeys: 'Gölgeyi altın hedefe benzet: seçili kuklayı ← → ok tuşlarıyla ya da fareyle sürükleyerek kaydır',
     tutTouch: 'Gölgeyi altın hedefe benzet: kuklayı parmağınla sürükle ya da alttaki ← → düğmeleriyle kaydır',
     tutNext: 'İyi gidiyorsun! Uyum çubuğundaki beyaz çizgiye (%90) ulaşınca sahne çözülür',
+    peekToast: 'Bakmaya değer: {n} (yıldız gitmedi). İpucuna bir daha basarsan yerine oturur ve bir yıldız gider', stuckTip: 'Takıldın mı? Görünümü değiştir, ipucu düğmesine bas ya da haritadan başka sahneye geç',
+    saveCopy: 'İlerlemeyi kopyala', saveCopied: 'İlerleme kodu panoya kopyalandı', saveShow: 'Kodu aşağıdan kopyala', savePaste: 'İlerlemeyi yapıştır', savePrompt: 'Daha önce kopyaladığın ilerleme kodunu yapıştır (mevcut ilerleme değişir)', saveOk: 'İlerleme yüklendi', saveBad: 'Kod geçersiz, ilerleme değişmedi',
     recFirst: ' · rekor {r} hamle', recNew: ' · yeni rekor! {r} hamle (önceki {o})', recSame: ' · rekor {r} hamle', recTip: 'rekor {r} hamle',
     shareScene: '{n} · {st}/3 yıldız · {m} hamle', shareDaily: 'Günün Meydan Okuması {d} · seri {s}', shareEnd: '{s}/72 yıldız · {n}/24 sahne',
     badgeFirst: 'İlk gölge', badge3: 'Üç yıldızlı sahne', badgeAll: 'Perde kapandı',
@@ -2063,6 +2066,8 @@ const I18N = {
     tutKeys: 'Match the shadow to the gold target: slide the selected puppet with ← → or drag it with the mouse',
     tutTouch: 'Match the shadow to the gold target: drag the puppet with your finger or use the ← → buttons below',
     tutNext: 'Nice! The scene is solved when the match reaches the white line (90%)',
+    peekToast: 'Worth a look: {n} (no star spent). Press hint again and it snaps into place, costing a star', stuckTip: 'Stuck? Change the view, press the hint button, or go back to the map and try another scene',
+    saveCopy: 'Copy progress', saveCopied: 'Progress code copied to the clipboard', saveShow: 'Copy the code from the box', savePaste: 'Paste progress', savePrompt: 'Paste a progress code you copied earlier (it replaces your current progress)', saveOk: 'Progress loaded', saveBad: 'Invalid code, progress unchanged',
     recFirst: ' · record {r} moves', recNew: ' · new record! {r} moves (was {o})', recSame: ' · record {r} moves', recTip: 'record {r} moves',
     shareScene: '{n} · {st}/3 stars · {m} moves', shareDaily: 'Daily challenge {d} · streak {s}', shareEnd: '{s}/72 stars · {n}/24 scenes',
     badgeFirst: 'First shadow', badge3: 'Three-star scene', badgeAll: 'The curtain falls',
@@ -3265,6 +3270,7 @@ function startScene(i, restore) {
   G.st.lamps.forEach((o, j) => { if (o.zi === undefined) o.zi = sc.lamps[j].start.zi; }); // saves from before the candle rail
   G.beatReady = false; G.lastShow = null; $('s-bw').hidden = !sc.beat;
   G.moves = restore ? restore.m || 0 : 0; G.hint = restore ? !!restore.h : false;
+  G.peeked = false; G.peekT = 0; G.stuckT = 0; G.stuckBest = 0; G.stuckShown = false; // v2.5 staged hint + stuck nudge (this scene only)
   G.hist = []; G.solved = false; G.solveT = 0; G.time = 0; G.lastMove = { key: null, t: 0 }; G.lastCue = null; G.flash = 0; G.wig = null;
   TARGET = buildTarget(sc);
   initVis(); buildScene3D(sc);
@@ -3391,6 +3397,14 @@ function useHint() {
     const m = matchOf(G.sc, tmp, tm); if (!best || m > best.m) best = { s, m };
   }
   const s = best.s;
+  // v2.5 staged hint: the first press in a scene only points at the part to look at (no move, no star, G.hint stays false);
+  // the next press snaps it as before. Never on the ?auto bot, so its stars and moves are unchanged.
+  if (!G.hint && !G.peeked && !FLAG.auto && !G.simming) {
+    G.peeked = true; G.sel = s; G.peekT = 2.2;
+    const pn = s.k === 'p' ? L2(TYPES[G.sc.pcs[s.i].t].n) : t('lampN', { n: s.i + 1 });
+    toast(t('peekToast', { n: pn }), 'info', 4200); sfx.click(); refreshTray();
+    return;
+  }
   G.hist.push(snap(G.st)); G.moves++; G.lastMove = { key: null, t: 0 };
   Object.assign(objOf(s), s.k === 'p' ? G.sc.pcs[s.i].ref : G.sc.lamps[s.i].ref);
   G.hint = true; G.sel = s;
@@ -3576,6 +3590,12 @@ function update(dt) {
       if ((a < tc && b >= tc) || (b < a && (a < tc || b >= tc))) onCue();
     }
   }
+  // v2.5: pointing-at-a-part glow timer, and one gentle nudge per scene when the best match has not risen for ~90 s of play
+  if (G.peekT > 0) G.peekT = Math.max(0, G.peekT - dt);
+  if (G.screen === 'play' && G.sc && !G.solved && !G.paused && !G.stuckShown && !FLAG.auto && !G.simming && !overlayOpen()) {
+    if (G.match > (G.stuckBest || 0) + 0.01) { G.stuckBest = G.match; G.stuckT = 0; }
+    else if ((G.stuckT = (G.stuckT || 0) + dt) > 90) { G.stuckShown = true; toast(t('stuckTip'), 'info', 5500); }
+  }
   if (G.screen === 'play' && G.solved) { G.solveT += dt; if (G.solveT > 0.35 && G.view !== 'aud') setView('aud'); if (G.solveT > 1.5) showResult(); }
   if (G.screen === 'result') {
     G.resultT += dt; if (G.wig) G.wig.t += dt;
@@ -3717,6 +3737,11 @@ function sync3D(dt) {
       if (Ld.dofs.zi && !Ld.dofs.xi) { railHL.position.set(LAMP_X[Ld.start.xi], 0.935, -(LAMP_DIST[0] + LAMP_DIST[4]) / 2); railHL.scale.set(0.1, 1, LAMP_DIST[4] - LAMP_DIST[0] + 0.1); }
       else { railHL.position.set(0, 0.935, LAMP_Z); railHL.scale.set(2.8, 1, 0.1); }
     }
+  }
+  { // v2.5 staged hint: the ring pulses for a moment around the part to look at (still when motion is reduced)
+    let ps = 1;
+    if (G.peekT > 0 && showSel) { let rm = false; try { rm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(ARENA && ARENA.settings && ARENA.settings.reducedMotion === true); } catch (e) { /* no media query */ } if (!rm) ps = 1.6 + 0.6 * Math.sin(G.clock * 9); }
+    selMarker.scale.setScalar(ps);
   }
   selMarker.visible = showSel; railHL.visible = showSel && !(G.sel.k === 'l' && !G.sc.lamps[G.sel.i].dofs.xi && !G.sc.lamps[G.sel.i].dofs.zi);
   // audience
@@ -4462,6 +4487,44 @@ function closeNews() { $('ov-news').hidden = true; $('ver-tag').focus(); }
 $('ver-tag').addEventListener('click', () => { audioInit(); sfx.click(); openNews(); });
 $('b-nclose').addEventListener('click', () => { sfx.click(); closeNews(); });
 function closeSettings() { showOnly(G.settingsFrom); if (G.settingsFrom === 'ov-pause') $('b-resume').focus(); }
+// v2.5 portable progress: a copy-paste code (no server, no new storage key). Export reads the in-memory records; import checks every
+// field's type and range, then writes the same keys the game already uses and reloads, so the normal startup validation runs on it.
+function saveCode() {
+  const o = { v: 1, save: { stars: PROG.stars, hints: PROG.hints || 0, moves: PROG.moves || 0 }, best: BEST, rec: REC, goal: GOAL, tut: TUT };
+  return 'KRG1.' + btoa(JSON.stringify(o));
+}
+function parseSaveCode(txt) {
+  try {
+    const s = String(txt || '').trim(); if (s.slice(0, 5) !== 'KRG1.' || s.length > 20000) return null;
+    const o = JSON.parse(atob(s.slice(5)));
+    if (!o || typeof o !== 'object' || o.v !== 1) return null;
+    const int = (v, lo, hi) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
+    const rootOk = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (!rootOk(o.save) || !Array.isArray(o.save.stars) || o.save.stars.length > SCENES.length) return null;
+    const out = { save: { stars: o.save.stars.map(v => int(v, 0, 3)), cur: null, hints: int(o.save.hints, 0, 999999), moves: int(o.save.moves, 0, 9999999) } };
+    const b = rootOk(o.best) ? o.best : {}, g = rootOk(o.goal) ? o.goal : {}, r = rootOk(o.rec) && rootOk(o.rec.m) ? o.rec.m : {}, tu = rootOk(o.tut) ? o.tut : {};
+    out.best = { stars: int(b.stars, 0, SCENES.length * 3), done: b.done === true, moves: int(b.moves, 0, 9999999) };
+    out.rec = { m: {} };
+    for (const k of Object.keys(r)) { const i = Number(k), v = Math.round(Number(r[k])); if (Number.isInteger(i) && i >= 0 && i < SCENES.length && Number.isFinite(v) && v >= 1) out.rec.m[i] = Math.min(9999, v); }
+    out.goal = { d: /^\d{8}$/.test(g.d) ? g.d : '', n: int(g.n, 0, 999), streak: int(g.streak, 0, 9999), last: /^\d{8}$/.test(g.last) ? g.last : '' };
+    out.tut = { seen: tu.seen === true };
+    return out;
+  } catch (e) { return null; }
+}
+$('b-savecopy').addEventListener('click', () => {
+  sfx.click(); const code = saveCode();
+  const manual = () => { try { window.prompt(t('saveShow'), code); } catch (e) { /* prompt blocked */ } };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(() => toast(t('saveCopied'), 'good'), manual); return; } } catch (e) { /* fall through */ }
+  manual();
+});
+$('b-savepaste').addEventListener('click', () => {
+  sfx.click(); let txt = null; try { txt = window.prompt(t('savePrompt'), ''); } catch (e) { /* prompt blocked */ }
+  if (txt === null || txt === '') return;
+  const p = !FLAG.nosave && !FLAG.auto ? parseSaveCode(txt) : null;
+  if (!p) { toast(t('saveBad'), 'bad'); return; }
+  try { for (const k of ['save', 'best', 'rec', 'goal', 'tut']) localStorage.setItem(KEY + k, JSON.stringify(p[k])); } catch (e) { toast(t('saveBad'), 'bad'); return; }
+  toast(t('saveOk'), 'good'); setTimeout(() => location.reload(), 700);
+});
 function setQuality(q, auto) {
   SET.quality = q; if (!auto) saveSettings();
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, q === 'low' ? 1 : 1.5)); renderer.setSize(innerWidth, innerHeight);

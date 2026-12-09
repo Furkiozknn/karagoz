@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.5 · Aralık 2026
+
+Oynanış, sahneler, puanlama ve mevcut kayıtlar aynı; yeni anahtar yok (ilerleme kodu mevcut `arena.karagoz.*` anahtarlarını okur ve yazar).
+
+### Yenilikler
+- **Kademeli ipucu:** sahnedeki ilk ipucu basışı yalnızca bakılacak kuklayı/lambayı gösterir (nabız atan halka ve ad); hamle ve yıldız harcanmaz, "ipucusuz" yıldızı korunur. İkinci basış eskisi gibi oturtur ve bir yıldız götürür. Hareketi azalt açıkken halka sabit kalır. `?auto` botu etkilenmez.
+- **Takılma önerisi:** ~90 sn oynanışta en iyi uyum artmazsa sahne başına bir kez kapanan bir ipucu çıkar (görünümü değiştir, ipucu, harita). Sahne atlama ya da kilit değişikliği yok.
+- **İlerlemeyi kopyala / yapıştır:** Ayarlar'dan ilerleme metin koduna dönüştürülür (`KRG1.…`), başka cihazda ya da tarayıcı temizlendikten sonra yapıştırılarak yüklenir. Kod tip ve aralık denetiminden geçer; geçersizse ilerleme değişmez.
+
 ## v2.4 · Aralık 2026
 
 Oynanış, sahneler, puanlama ve mevcut kayıtlar aynı; yeni özellikler ekleniyor, yeni kayıt anahtarları ayrı (`arena.karagoz.goal`, `arena.karagoz.tut`).
