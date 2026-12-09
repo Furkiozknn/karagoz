@@ -46,6 +46,12 @@
 
 </details>
 
+## What's new in v2.5 (December 2026)
+
+- **Staged hint:** the first hint press in a scene only points at the part worth looking at (a pulsing ring and its name); no move, no star. Pressing again snaps it into place as before and costs a star.
+- **Stuck nudge:** if the best match has not risen for about 90 seconds, a single dismissible tip reminds you of the view toggle, the hint and the map (once per scene).
+- **Copy / paste progress:** Settings can copy your progress as a text code and load it on another device or after clearing the browser (checked on load; nothing leaves your machine). Scoring, puzzles and balance are unchanged.
+
 ## What's new in v2.4 (December 2026)
 
 - **Move feedback:** every move shows a `+N%` / `−N%` chip under the match gauge, a rising or falling note, and a nudge when you get within reach of the 90% line. No motion with Reduced motion; silent with sound off.
